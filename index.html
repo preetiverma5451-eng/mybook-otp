@@ -1,0 +1,160 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mybook OTP Login</title>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+<style>
+body {
+  font-family: Arial;
+  max-width: 420px;
+  margin: 30px auto;
+  padding: 20px;
+  background: #f5f6fa;
+}
+.box {
+  background: white;
+  padding: 22px;
+  border-radius: 14px;
+}
+h2 { text-align: center; color: #2447a8; }
+input, button {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 13px;
+  margin: 9px 0;
+  font-size: 16px;
+}
+input { border: 1px solid #bbb; border-radius: 8px; }
+button {
+  background: #2455c3;
+  color: white;
+  border: 0;
+  border-radius: 8px;
+}
+#message { white-space: pre-wrap; }
+</style>
+</head>
+
+<body>
+<div class="box">
+
+<h2>Mybook OTP Login</h2>
+
+<input id="phone" type="tel"
+placeholder="+91 9876543210">
+
+<div id="recaptcha-container"></div>
+
+<button id="sendButton">OTP भेजें</button>
+
+<input id="otp" type="text"
+placeholder="6 अंकों का OTP">
+
+<button id="verifyButton">OTP Verify करें</button>
+
+<p id="message">मोबाइल नंबर +91 के साथ लिखें।</p>
+
+</div>
+
+<script>
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA5-20a0-8ie-l6NxwvKku8EreS0uYHccw",
+  authDomain: "earngram-1d44e.firebaseapp.com",
+  projectId: "earngram-1d44e",
+  storageBucket: "earngram-1d44e.firebasestorage.app",
+  messagingSenderId: "1098408576050",
+  appId: "1:1098408576050:web:ace6a8b83d4329e26ca82b"
+};
+
+const message = document.getElementById("message");
+
+let confirmationResult = null;
+let recaptchaVerifier = null;
+
+try {
+  if (firebaseConfig.apiKey === "APNI_FIREBASE_API_KEY") {
+    throw new Error("Firebase API Key डालें।");
+  }
+
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+
+  recaptchaVerifier =
+    new firebase.auth.RecaptchaVerifier(
+      "recaptcha-container",
+      { size: "normal" }
+    );
+
+  recaptchaVerifier.render();
+
+  document.getElementById("sendButton")
+  .addEventListener("click", async function() {
+
+    const phone = document.getElementById("phone")
+      .value.trim().replace(/\s+/g, "");
+
+    if (!/^\+91[6-9]\d{9}$/.test(phone)) {
+      message.innerText =
+        "सही मोबाइल नंबर +91 के साथ डालें।";
+      return;
+    }
+
+    message.innerText = "OTP भेजा जा रहा है...";
+
+    try {
+      confirmationResult =
+        await auth.signInWithPhoneNumber(
+          phone, recaptchaVerifier
+        );
+
+      message.innerText =
+        "OTP भेज दिया गया है।";
+
+    } catch (error) {
+      message.innerText = error.message;
+    }
+  });
+
+  document.getElementById("verifyButton")
+  .addEventListener("click", async function() {
+
+    const otp = document.getElementById("otp")
+      .value.trim();
+
+    if (!confirmationResult) {
+      message.innerText = "पहले OTP भेजें।";
+      return;
+    }
+
+    if (!/^\d{6}$/.test(otp)) {
+      message.innerText = "6 अंकों का OTP डालें।";
+      return;
+    }
+
+    try {
+      const result =
+        await confirmationResult.confirm(otp);
+
+      message.innerText =
+        "मोबाइल नंबर Verify हो गया! UID: " +
+        result.user.uid;
+
+    } catch (error) {
+      message.innerText = error.message;
+    }
+  });
+
+} catch (error) {
+  message.innerText = error.message;
+}
+
+</script>
+</body>
+</html>
