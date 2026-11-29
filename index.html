@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -11,63 +12,48 @@
 <style>
 body {
   font-family: Arial, sans-serif;
-  background: #f1f4fa;
-  margin: 0;
+  background: #f1f5fa;
   padding: 25px 15px;
 }
 .box {
-  max-width: 420px;
   margin: 60px auto;
+  max-width: 420px;
   background: white;
   padding: 25px;
   border-radius: 16px;
-  text-align: center;
   box-shadow: 0 4px 20px #0001;
 }
-h2 {
-  color: #2447a8;
-  margin-bottom: 30px;
-}
+h2 { text-align: center; color: #244788; }
 button {
   width: 100%;
-  padding: 15px;
   border: 1px solid #ddd;
+  padding: 15px;
   border-radius: 9px;
   background: white;
   font-size: 17px;
   cursor: pointer;
 }
-button:disabled {
-  opacity: .6;
-}
-#message {
-  margin-top: 20px;
-  overflow-wrap: anywhere;
-}
-#profile {
-  display: none;
-}
+#message { margin-top: 20px; overflow-wrap: anywhere; }
+#profile { display: none; }
 </style>
 </head>
 
 <body>
 <div class="box">
-  <h2>Mybook में आपका स्वागत है</h2>
+<h2>Mybook में आपका स्वागत है</h2>
 
-  <div id="loginArea">
-    <button id="googleButton">
-      Google से जारी रखें
-    </button>
-  </div>
+<div id="loginArea">
+<button id="googleButton">Google से जारी रखें</button>
+</div>
 
-  <div id="profile">
-    <h3>लॉगिन सफल हुआ!</h3>
-    <p id="userName"></p>
-    <p id="userEmail"></p>
-    <button id="logoutButton">लॉगआउट</button>
-  </div>
+<div id="profile">
+<h3>लॉगिन सफल हुआ!</h3>
+<p id="userName"></p>
+<p id="userEmail"></p>
+<button id="logoutButton">लॉगआउट</button>
+</div>
 
-  <p id="message">Google अकाउंट से लॉगिन करें।</p>
+<p id="message">Google अकाउंट से लॉगिन करें।</p>
 </div>
 
 <script>
@@ -80,9 +66,6 @@ const firebaseConfig = {
   appId: "1:1098408576050:web:ace6a8b83d4329e26ca82b"
 };
 
-const message = document.getElementById("message");
-const googleButton = document.getElementById("googleButton");
-
 firebase.initializeApp(firebaseConfig);
 
 const auth = firebase.auth();
@@ -91,6 +74,9 @@ const provider = new firebase.auth.GoogleAuthProvider();
 provider.setCustomParameters({
   prompt: "select_account"
 });
+
+const message = document.getElementById("message");
+const googleButton = document.getElementById("googleButton");
 
 auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
 
