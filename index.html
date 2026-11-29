@@ -85,7 +85,7 @@ googleButton.addEventListener("click", async () => {
   googleButton.disabled = true;
 
   try {
-    await auth.signInWithRedirect(provider);
+  const result = await auth.signInWithPopup(provider); 
   } catch (error) {
     message.innerText = "Error: " + error.message;
     googleButton.disabled = false;
