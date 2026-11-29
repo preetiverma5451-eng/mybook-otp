@@ -1,124 +1,125 @@
-
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mybook Login</title>
-
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-
-<style>
-body {
-  font-family: Arial, sans-serif;
-  background: #f1f5fa;
-  padding: 25px 15px;
-}
-.box {
-  margin: 60px auto;
-  max-width: 420px;
-  background: white;
-  padding: 25px;
-  border-radius: 16px;
-  box-shadow: 0 4px 20px #0001;
-}
-h2 { text-align: center; color: #244788; }
-button {
-  width: 100%;
-  border: 1px solid #ddd;
-  padding: 15px;
-  border-radius: 9px;
-  background: white;
-  font-size: 17px;
-  cursor: pointer;
-}
-#message { margin-top: 20px; overflow-wrap: anywhere; }
-#profile { display: none; }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mybook - Google Login</title>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 24px 16px; min-height: 100vh;
+      display: grid; place-items: center;
+      font-family: Arial, sans-serif; background: #f1f5fa;
+    }
+    .box {
+      width: 100%; max-width: 420px; padding: 26px;
+      background: #fff; border-radius: 16px;
+      box-shadow: 0 4px 20px #0001; text-align: center;
+    }
+    h2 { color: #244788; margin-top: 0; }
+    button {
+      width: 100%; padding: 15px; border: 1px solid #ddd;
+      border-radius: 9px; background: white; font-size: 17px;
+      cursor: pointer;
+    }
+    button:disabled { opacity: .6; cursor: wait; }
+    #message { margin-top: 20px; overflow-wrap: anywhere; line-height: 1.5; }
+    #profile { display: none; }
+    #userPhoto { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; }
+  </style>
 </head>
-
 <body>
-<div class="box">
-<h2>Mybook में आपका स्वागत है</h2>
+  <main class="box">
+    <h2>Mybook में आपका स्वागत है</h2>
 
-<div id="loginArea">
-<button id="googleButton">Google से जारी रखें</button>
-</div>
+    <section id="loginArea">
+      <button id="googleButton" type="button">Google से जारी रखें</button>
+    </section>
 
-<div id="profile">
-<h3>लॉगिन सफल हुआ!</h3>
-<p id="userName"></p>
-<p id="userEmail"></p>
-<button id="logoutButton">लॉगआउट</button>
-</div>
+    <section id="profile">
+      <img id="userPhoto" alt="Profile photo" hidden>
+      <h3>लॉगिन सफल हुआ!</h3>
+      <p id="userName"></p>
+      <p id="userEmail"></p>
+      <button id="logoutButton" type="button">लॉग आउट</button>
+    </section>
 
-<p id="message">Google अकाउंट से लॉगिन करें।</p>
-</div>
+    <p id="message" role="status">Google अकाउंट से लॉगिन करें।</p>
+  </main>
 
-<script>
-const firebaseConfig = {
-  apiKey: "AIzaSyA5-20a0-8ie-l6NxwvKku8EreS0uYHccw",
-  authDomain: "earngram-1d44e.firebaseapp.com",
-  projectId: "earngram-1d44e",
-  storageBucket: "earngram-1d44e.firebasestorage.app",
-  messagingSenderId: "1098408576050",
-  appId: "1:1098408576050:web:ace6a8b83d4329e26ca82b"
-};
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyA5-20a0-8ie-l6NxwvKku8EreS0uYHccw",
+      authDomain: "earngram-1d44e.firebaseapp.com",
+      projectId: "earngram-1d44e",
+      storageBucket: "earngram-1d44e.firebasestorage.app",
+      messagingSenderId: "1098408576050",
+      appId: "1:1098408576050:web:ace6a8b83d4329e26ca82b"
+    };
 
-firebase.initializeApp(firebaseConfig);
+    firebase.initializeApp(firebaseConfig);
 
-const auth = firebase.auth();
-const provider = new firebase.auth.GoogleAuthProvider();
+    const auth = firebase.auth();
+    const provider = new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
 
-provider.setCustomParameters({
-  prompt: "select_account"
-});
+    const message = document.getElementById("message");
+    const googleButton = document.getElementById("googleButton");
+    const loginArea = document.getElementById("loginArea");
+    const profile = document.getElementById("profile");
 
-const message = document.getElementById("message");
-const googleButton = document.getElementById("googleButton");
+    auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
+      .catch(error => {
+        message.textContent = "सेटिंग की गलती: " + error.message;
+      });
 
-auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+    googleButton.addEventListener("click", async () => {
+      googleButton.disabled = true;
+      message.textContent = "Google अकाउंट खुल रहा है...";
+      try {
+        const result = await auth.signInWithPopup(provider);
+        const user = result.user;
+        message.textContent = "लॉगिन सफल! " + (user.email || "");
+      } catch (error) {
+        console.error("Google login error:", error);
+        message.textContent = "लॉगिन नहीं हुआ: " + error.code + " — " + error.message;
+        googleButton.disabled = false;
+      }
+    });
 
-googleButton.addEventListener("click", async () => {
-  message.innerText = "Google अकाउंट खुल रहा है...";
-  googleButton.disabled = true;
+    auth.onAuthStateChanged(user => {
+      if (user) {
+        loginArea.style.display = "none";
+        profile.style.display = "block";
+        document.getElementById("userName").textContent =
+          "नाम: " + (user.displayName || "");
+        document.getElementById("userEmail").textContent =
+          "Gmail: " + (user.email || "");
+        const photo = document.getElementById("userPhoto");
+        if (user.photoURL) {
+          photo.src = user.photoURL;
+          photo.hidden = false;
+        } else {
+          photo.hidden = true;
+        }
+        message.textContent = "आपका लॉगिन सफल है!";
+      } else {
+        loginArea.style.display = "block";
+        profile.style.display = "none";
+        googleButton.disabled = false;
+      }
+    });
 
-  try {
-  const result = await auth.signInWithPopup(provider); 
-  } catch (error) {
-    message.innerText = "Error: " + error.message;
-    googleButton.disabled = false;
-  }
-});
-
-auth.getRedirectResult().catch(error => {
-  message.innerText = "Login Error: " + error.message;
-});
-
-auth.onAuthStateChanged(user => {
-  if (user) {
-    document.getElementById("loginArea").style.display = "none";
-    document.getElementById("profile").style.display = "block";
-
-    document.getElementById("userName").innerText =
-      "नाम: " + (user.displayName || "");
-
-    document.getElementById("userEmail").innerText =
-      "Gmail: " + (user.email || "");
-
-    message.innerText = "आपका लॉगिन सफल है!";
-  } else {
-    document.getElementById("loginArea").style.display = "block";
-    document.getElementById("profile").style.display = "none";
-    googleButton.disabled = false;
-  }
-});
-
-document.getElementById("logoutButton").addEventListener("click", async () => {
-  await auth.signOut();
-  message.innerText = "आप लॉगआउट हो गए हैं।";
-});
-</script>
+    document.getElementById("logoutButton").addEventListener("click", async () => {
+      try {
+        await auth.signOut();
+        message.textContent = "आप लॉगआउट हो गए हैं।";
+      } catch (error) {
+        message.textContent = "लॉगआउट में गलती: " + error.message;
+      }
+    });
+  </script>
 </body>
 </html>
