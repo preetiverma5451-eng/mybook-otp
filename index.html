@@ -70,7 +70,7 @@
     const loginArea = document.getElementById("loginArea");
     const profile = document.getElementById("profile");
 
-    auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
+    auth.setPersistence(firebase.auth.Auth.Persistence.NONE)
       .catch(error => {
         message.textContent = "सेटिंग की गलती: " + error.message;
       });
